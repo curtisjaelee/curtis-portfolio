@@ -15,10 +15,10 @@
     },
   }
   const NS = 'http://www.w3.org/2000/svg'
-  const FONT = "'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif"
+  const FONT = "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif"
   // the site's typeface, served from /fonts so charts match the page
   const face = document.createElement('style')
-  face.textContent = "@font-face{font-family:'Archivo';src:url('/fonts/archivo.woff2') format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}"
+  face.textContent = "@font-face{font-family:'Inter';src:url('/fonts/inter.woff2') format('woff2');font-weight:100 900;font-display:swap}"
   document.head.appendChild(face)
 
   function themeName() {

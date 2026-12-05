@@ -18,19 +18,19 @@ resumes:
 
 # ─── The story (scrolls sideways on desktop, stacks on phones) ─────────────
 intro:
-  kicker: Curtis Lee · UCLA Statistics & Data Science '27
+  kicker: UCLA Statistics & Data Science '27
   headline: I explain technical solutions as stories.
-  sub: I'm a data-based solutions engineer and analyst. Scroll to see how I work. It's the part you'd actually be hiring.
+  sub: Data-based solutions engineer and analyst. Scroll to see how I work.
 
 steps:
   - word: Listen.
-    text: Every problem starts with a person. Before I touch a tool, I ask until I know what they actually need.
+    text: Every problem starts with a person.
     proof: "117+ support cases with UCLA students, faculty and staff"
   - word: Reflect.
-    text: Then I find the root cause and test my assumptions. When I learn something, I write it down so the next person starts ahead.
+    text: Find the root cause. Write it down.
     proof: "85% of cases solved on my own · 7 knowledge articles written"
   - word: React.
-    text: Then I build the answer in the form the problem needs. Sometimes that's an analysis. Sometimes it's a system. From here the story splits in two.
+    text: "Build the answer: an analysis, a system, or both."
     proof: ""
 
 # Projects on each branch, by folder name (content/projects or content/data).
@@ -46,30 +46,30 @@ branches:
 
 meet:
   title: Where they meet.
-  text: Every job I've had needed both. Above each star is the data side of the work. Below it, the solutions side.
+  text: Every job I've had needed both.
 
 # ─── Experience (from the résumés) ───────────────────────────────────────
 experience:
   - role: Assistant Customer Solutions Analyst
     org: UCLA Digital & Technology Solutions
     dates: Nov 2026 – now
-    data: Root-cause analysis across 6+ campus services, written up as 7 knowledge articles.
-    solutions: 117+ cases solved for students, faculty and staff. 85% on my own, about 20 minutes each.
+    data: Root causes across 6+ services, written into 7 knowledge articles.
+    solutions: 117+ cases, 85% solved on my own, about 20 minutes each.
   - role: Real Estate Data & Systems Developer
     org: Eddie Lee, Real Estate Broker
     dates: Jun – Aug 2026
-    data: Automated pipelines to clean and combine the business's data, plus dashboards for clients, KPIs and market trends.
-    solutions: One web platform for scattered client records and workflows, deployed on Vercel and built to be maintained.
+    data: Automated data pipelines and KPI dashboards.
+    solutions: One web platform for scattered client records, live on Vercel.
   - role: Project Lead
     org: Skills4Tomorrow
     dates: Aug 2020 – May 2023
-    data: SQL and Excel tracking for growth, milestones and KPIs, with trend dashboards.
-    solutions: Replaced scattered reporting with one workflow the team used to plan and find bottlenecks.
+    data: SQL and Excel KPI tracking with trend dashboards.
+    solutions: One reporting workflow the team used to plan.
 
 close:
   title: Hire the framework.
   line: Listen. Reflect. React.
-  text: It's how I'd work on your team, on the data side, the solutions side, or both.
+  text: Data side, solutions side, or both.
 
 # ─── Details below the story ─────────────────────────────────────────────
 skills:

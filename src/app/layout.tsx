@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import Link from 'next/link'
-import '@fontsource-variable/archivo/wdth.css'
+import '@fontsource-variable/inter/wght.css'
+import '@fontsource-variable/rubik/wght.css'
 import '../styles/globals.css'
 import { getPosts, getSite } from '@/lib/content'
 import { ThemeSync } from '@/components/ThemeSync'
