@@ -435,3 +435,10 @@ figure.chart figcaption { color: var(--dim); font-size: 0.92rem; margin-top: 10p
 .hs-close { width: min(52vw, 820px); }
 .hs-close .hs-word { font-size: clamp(2.4rem, 5vw, 5rem); }
 .hs-stacked .hs-close .hs-word { font-size: clamp(1.9rem, 9vw, 2.8rem); }
+
+/* short lines in Unbounded light so they match the titles; long paragraphs stay Inter */
+.hs-kicker, .hs-sub, .hs-text, .hs-proof, .hs-hint, .hs-lane-line, .hs-project-summary, .hs-role-org,
+.case-lede, .case-context, .case-outcome-label, .work-outcome-label, .ba-label, .prose figcaption, .chart figcaption {
+  font-family: var(--display); font-weight: 300; letter-spacing: -0.01em;
+}
+.case-lede { line-height: 1.5; font-size: 1.08rem; }
