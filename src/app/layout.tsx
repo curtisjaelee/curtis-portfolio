@@ -6,6 +6,8 @@ import '../styles/globals.css'
 import { getPosts, getSite } from '@/lib/content'
 import { ThemeSync } from '@/components/ThemeSync'
 import { Orbit } from '@/components/Orbit'
+import { Sky } from '@/components/Sky'
+import { Motion } from '@/components/Motion'
 
 const SITE_URL = 'https://curtisjlee.vercel.app'
 
@@ -28,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // data-theme="night" tells embedded charts to draw for the dark page
     <html lang="en" data-theme="night">
       <body>
+        <Sky />
         <a href="#main" className="skip">Skip to content</a>
         <header className="topbar">
           <div className="wrap nav">
@@ -53,6 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </footer>
         <Orbit />
         <ThemeSync />
+        <Motion />
       </body>
     </html>
   )

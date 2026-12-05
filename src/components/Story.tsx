@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import type { Role, Step } from '@/lib/content'
 
 /**
@@ -135,6 +136,9 @@ export function Story(props: Props) {
     const lengths = paths.map((p) => p.getTotalLength())
     const stars = Array.from(section.querySelectorAll<SVGElement>('[data-sx]'))
     const blocks = Array.from(section.querySelectorAll<HTMLElement>('[data-bx]'))
+    const heads = Array.from(section.querySelectorAll<SVGGElement>('.hs-head'))
+    const litBefore = new WeakMap<SVGElement, boolean>()
+    let first = true
 
     let raf = 0
     const update = () => {
@@ -148,8 +152,29 @@ export function Story(props: Props) {
         const [x0, x1] = (path.dataset.range ?? '0,1').split(',').map((v) => (Number(v) * vw) / 100)
         const f = Math.min(1, Math.max(0, (drawX - x0) / (x1 - x0)))
         path.style.strokeDashoffset = String(lengths[i] * (1 - f))
+        // a light rides the front of each line while it is drawing
+        const head = heads[i]
+        if (head) {
+          const on = f > 0.002 && f < 0.998
+          head.classList.toggle('on', on)
+          if (on) {
+            const pt = path.getPointAtLength(lengths[i] * f)
+            head.setAttribute('transform', `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})`)
+          }
+        }
       })
-      stars.forEach((s) => s.classList.toggle('lit', (Number(s.dataset.sx) * vw) / 100 <= drawX))
+      stars.forEach((s) => {
+        const lit = (Number(s.dataset.sx) * vw) / 100 <= drawX
+        s.classList.toggle('lit', lit)
+        // the split, each role and the meeting point flash once when the line reaches them
+        if (s.dataset.flash !== undefined && lit && litBefore.get(s) === false && !first) {
+          s.classList.remove('flash')
+          void (s as unknown as HTMLElement).getBoundingClientRect()
+          s.classList.add('flash')
+        }
+        litBefore.set(s, lit)
+      })
+      first = false
       blocks.forEach((b) => b.classList.toggle('in', (Number(b.dataset.bx) * vw) / 100 <= left + vw * 0.88))
       const xVw = ((left + vw * 0.3) / vw) * 100
       let c = 0
@@ -171,13 +196,60 @@ export function Story(props: Props) {
       window.scrollTo({ top: section.offsetTop + (target / travel) * (section.offsetHeight - vh) })
     }
     section.addEventListener('focusin', onFocus)
+
+    // nearer dust drifts with the pointer
+    let pr = 0, tx = 0, ty = 0, cx = 0, cy = 0
+    const drift = () => {
+      cx += (tx - cx) * 0.06
+      cy += (ty - cy) * 0.06
+      section.style.setProperty('--px', cx.toFixed(3))
+      section.style.setProperty('--py', cy.toFixed(3))
+      pr = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.002 ? requestAnimationFrame(drift) : 0
+    }
+    const onMove = (e: PointerEvent) => {
+      tx = e.clientX / vw - 0.5
+      ty = e.clientY / vh - 0.5
+      if (!pr) pr = requestAnimationFrame(drift)
+    }
+    window.addEventListener('pointermove', onMove, { passive: true })
     return () => {
+      window.removeEventListener('pointermove', onMove)
+      if (pr) cancelAnimationFrame(pr)
       window.removeEventListener('scroll', onScroll)
       section.removeEventListener('focusin', onFocus)
       window.dispatchEvent(new CustomEvent('story:chapter', { detail: '' }))
       if (raf) cancelAnimationFrame(raf)
     }
   }, [size, stacked, layout])
+
+  // ── zoom into a project's star, then open its page ───────────────────
+  const router = useRouter()
+  const zoomTo = (e: React.MouseEvent<HTMLAnchorElement>, href: string, x: number, y: number) => {
+    if (stacked || !size || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+    const track = trackRef.current
+    const sticky = track?.parentElement
+    if (!track || !sticky) return
+    e.preventDefault()
+    const m = /translate3d\((-?[\d.]+)px/.exec(track.style.transform)
+    const left = m ? -Number(m[1]) : 0
+    const sx = (x * size.vw) / 100 - left
+    const sy = y * size.vh
+    sticky.style.transformOrigin = `${sx}px ${sy}px`
+    sticky.classList.add('hs-zoom')
+    const glow = document.createElement('div')
+    glow.className = 'warp'
+    glow.style.left = `${sx}px`
+    glow.style.top = `${sy}px`
+    document.body.appendChild(glow)
+    router.prefetch(href)
+    window.setTimeout(() => {
+      router.push(href)
+      window.setTimeout(() => {
+        glow.classList.add('warp-out')
+        window.setTimeout(() => glow.remove(), 600)
+      }, 120)
+    }, 520)
+  }
 
   // ── decoration: a quiet field of background stars ─────────────────────
   const dust = useMemo(() => {
@@ -201,15 +273,26 @@ export function Story(props: Props) {
         <div ref={trackRef} className="hs-track">
           {size && !stacked && (
             <svg className="hs-sky" width={(L.trackW * size.vw) / 100} height={size.vh} aria-hidden="true">
-              {dust.map((d, i) => (
-                <circle key={i} className="hs-dust" cx={(d.x * size.vw) / 100} cy={d.y * size.vh} r={0.5 + d.s * 0.9} style={{ opacity: 0.15 + d.s * 0.35 }} />
+              {[0, 1].map((layer) => (
+                <g key={layer} className={layer ? 'hs-dust-near' : 'hs-dust-far'}>
+                  {dust.filter((d) => (d.s > 0.6 ? 1 : 0) === layer).map((d, i) => (
+                    <circle key={i} className="hs-dust" cx={(d.x * size.vw) / 100} cy={d.y * size.vh} r={0.5 + d.s * 0.9} style={{ opacity: 0.15 + d.s * 0.35 }} />
+                  ))}
+                </g>
               ))}
               <path className="hs-path" data-range={`4,${L.splitX}`} d={pathFrom(L.main, size.vw, size.vh)} />
               <path className="hs-path" data-range={`${L.splitX},${L.endX}`} d={pathFrom(L.data, size.vw, size.vh)} />
               <path className="hs-path" data-range={`${L.splitX},${L.endX}`} d={pathFrom(L.sol, size.vw, size.vh)} />
+              {[0, 1, 2].map((i) => (
+                <g key={'h' + i} className="hs-head">
+                  <circle r={11} className="hs-head-glow" />
+                  <circle r={2.6} className="hs-head-core" />
+                </g>
+              ))}
               {/* stars */}
-              {[[4, MAIN_Y, 'small'] as const, ...L.stepX.map((x) => [x + 4, MAIN_Y, 'step'] as const), [L.splitX, MAIN_Y, 'step'] as const].map(([x, y, k], i) => (
-                <g key={'m' + i} className={`hs-star hs-star-${k}`} data-sx={x}>
+              {[[4, MAIN_Y, 'small'] as const, ...L.stepX.map((x) => [x + 4, MAIN_Y, 'step'] as const), [L.splitX, MAIN_Y, 'step'] as const].map(([x, y, k], i, all) => (
+                <g key={'m' + i} className={`hs-star hs-star-${k}`} data-sx={x} data-flash={i === all.length - 1 ? '' : undefined}>
+                  {i === all.length - 1 && <circle cx={(x * size.vw) / 100} cy={y * size.vh} r={40} className="hs-ring" />}
                   <circle cx={(x * size.vw) / 100} cy={y * size.vh} r={k === 'step' ? 12 : 8} className="hs-halo" />
                   <circle cx={(x * size.vw) / 100} cy={y * size.vh} r={k === 'step' ? 4.5 : 3} className="hs-core" />
                 </g>
@@ -227,12 +310,14 @@ export function Story(props: Props) {
                 </g>
               ))}
               {L.roleX.map((x, i) => (
-                <g key={'r' + i} className="hs-star hs-star-role" data-sx={x}>
+                <g key={'r' + i} className="hs-star hs-star-role" data-sx={x} data-flash="">
+                  <circle cx={(x * size.vw) / 100} cy={MEET_Y * size.vh} r={34} className="hs-ring" />
                   <circle cx={(x * size.vw) / 100} cy={MEET_Y * size.vh} r={18} className="hs-halo" />
                   <circle cx={(x * size.vw) / 100} cy={MEET_Y * size.vh} r={6} className="hs-core" />
                 </g>
               ))}
-              <g className="hs-star hs-star-end" data-sx={L.endX}>
+              <g className="hs-star hs-star-end" data-sx={L.endX} data-flash="">
+                <circle cx={(L.endX * size.vw) / 100} cy={MEET_Y * size.vh} r={90} className="hs-ring" />
                 <circle cx={(L.endX * size.vw) / 100} cy={MEET_Y * size.vh} r={30} className="hs-halo" />
                 <circle cx={(L.endX * size.vw) / 100} cy={MEET_Y * size.vh} r={8} className="hs-core" />
               </g>
@@ -274,6 +359,7 @@ export function Story(props: Props) {
               <a
                 key={p.href}
                 href={p.href}
+                onClick={(e) => zoomTo(e, p.href, x, lane === 'data' ? DATA_Y : SOL_Y)}
                 className={`hs-block hs-project hs-reveal ${lane === 'data' ? 'hs-below' : 'hs-above'}`}
                 style={pos(x - 1.2, lane === 'data' ? DATA_Y + 0.06 : SOL_Y - 0.06, o)}
                 data-bx={x}

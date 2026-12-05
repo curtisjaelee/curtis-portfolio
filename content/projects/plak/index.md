@@ -40,6 +40,10 @@ The live demo is offline for now. Here is the app, start to finish.
 <figure><img loading="lazy" src="./screens/6-detail.jpg" alt="Date detail page with photo, times-done counter and notes"><figcaption>Photos, notes and a repeat counter on every date</figcaption></figure>
 </div>
 
+## The ranking, in ten seconds
+
+<div data-widget="plak-game"></div>
+
 ## What I built
 
 - A React/TypeScript frontend served from S3 + CloudFront
