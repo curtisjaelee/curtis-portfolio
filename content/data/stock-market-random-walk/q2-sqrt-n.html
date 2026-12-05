@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Does risk grow like the square root of time?</title></head>
+<body><div id="chart"></div>
+<script src="./charts.js"></script>
+<script>
+const D = [{"n":1,"actual":0.015253,"predicted":0.015253},{"n":5,"actual":0.033396,"predicted":0.034107},{"n":10,"actual":0.046187,"predicted":0.048235},{"n":20,"actual":0.063179,"predicted":0.068214},{"n":60,"actual":0.102248,"predicted":0.11815}];
+
+const { chart, gridY, axisX, path, pct } = Charts
+chart({
+  title: 'Standard deviation of n-day returns: actual versus the square-root-of-n prediction. They agree to about 10 days, then actual falls below.',
+  legend: [
+    { label: 'Actual sd of n-day returns', kind: 'line', color: 'data' },
+    { label: '1-day sd × √n (random walk)', kind: 'dash', color: 'ink' },
+  ],
+  height: 320,
+  margin: { right: 70 },
+  draw(c) {
+    const { g, T, iw, ih, make, text, linear, niceTicks } = c
+    const x = linear(0, 62, 0, iw), ymax = Math.max(...D.map((d) => d.predicted)) * 1.1
+    const y = linear(0, ymax, ih, 0)
+    gridY(c, y, niceTicks(0, ymax, 4), pct(0), 'standard deviation')
+    make('path', { d: path(D.map((d) => [x(d.n), y(d.predicted)])), fill: 'none', stroke: T.ink, 'stroke-width': 2, 'stroke-dasharray': '5 4' }, g)
+    make('path', { d: path(D.map((d) => [x(d.n), y(d.actual)])), fill: 'none', stroke: T.data, 'stroke-width': 2 }, g)
+    D.forEach((d) => make('circle', { cx: x(d.n), cy: y(d.actual), r: 4.5, fill: T.data, stroke: T.paper, 'stroke-width': 2 }, g))
+    axisX(c, x, D.map((d) => d.n), (v) => v, 'horizon (trading days)')
+    const last = D[D.length - 1]
+    text(g, x(last.n) + 8, y(last.predicted) + 4, '√n rule', { fill: T.ink })
+    text(g, x(last.n) + 8, y(last.actual) + 4, 'actual', { fill: T.ink, 'font-weight': 600 })
+    text(g, x(last.n) + 8, y(last.actual) + 18, Math.round(last.actual / last.predicted * 100) + '% of rule', { fill: T.graphite })
+    // crosshair: snap to nearest horizon
+    const cross = make('line', { y1: 0, y2: ih, stroke: T.graphite, 'stroke-width': 1, opacity: 0 }, g)
+    const hit = make('rect', { width: iw, height: ih, fill: 'transparent' }, g)
+    hit.addEventListener('mousemove', (e) => {
+      const px = e.offsetX - c.m.left
+      const d = D.reduce((a, b) => (Math.abs(x(b.n) - px) < Math.abs(x(a.n) - px) ? b : a))
+      cross.setAttribute('x1', x(d.n)); cross.setAttribute('x2', x(d.n)); cross.setAttribute('opacity', 0.5)
+      c.showTip(`<b>${d.n}-day horizon</b><br>actual ${pct(2)(d.actual)}<br>√n rule ${pct(2)(d.predicted)}<br>ratio ${(d.actual / d.predicted).toFixed(2)}`, x(d.n), y(d.actual))
+    })
+    hit.addEventListener('mouseleave', () => { cross.setAttribute('opacity', 0); c.hideTip() })
+  },
+})
+
+</script></body></html>

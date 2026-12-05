@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diversification</title></head>
+<body><div id="chart"></div>
+<script src="./charts.js"></script>
+<script>
+const D = {"sim":[1.0,0.6098318179769158,0.48483265094929445,0.4334133640128493,0.3960283876986639,0.36962610319841793,0.3601313940429735,0.34738828860434984,0.3406472881359254,0.3239357062919793,0.31332109027264654,0.313180758926034,0.30967561115673403,0.3018593903426162,0.29896613428298713,0.29536102982825085,0.2944300606991872,0.2905141105520941,0.28738527030443667,0.284583739203208,0.2875130580669945,0.28749816256092947,0.2801609498629025,0.27852832400077615,0.27944753351978846,0.2762352000407666,0.28048433913931414,0.27678554979116893,0.27661856332844,0.27240705498205675,0.27455161586841775,0.2730867604430237,0.2689371860429108,0.2705231654518336,0.2697368395264013,0.2728531361900039,0.26951536687043454,0.26733121529690074,0.2696976408262302,0.2670709359277646,0.2688078303323461,0.26864476373963436,0.2690265590793009,0.2647484129426268,0.2684370106287275,0.2670866154078331,0.2662501151461817,0.2624752803197046,0.2653316896011728,0.2641588644920534],"theory":[0.9908149605759072,0.6202512244693965,0.4967302404252275,0.4349695524096421,0.3979130612028905,0.37320886439405665,0.35556317752503325,0.34232852038626393,0.3320353337083342,0.32380047077638907,0.31706299819098,0.3114481763784713,0.3066972939177337,0.30262533294395955,0.2990962739675552,0.2960082003680758,0.29328349871918247,0.29086141103561003,0.28869450689015147,0.28674397956963743,0.28497964607493614,0.2833752432769329,0.28191077983854057,0.28056783237067856,0.27933268132828715,0.2781923911403098,0.277136770144702,0.2761564106534227,0.27524386491343944,0.27439207715872144,0.2735951675842429,0.2728480403589817,0.27214599163891723,0.27148549354103413,0.27086262619531537,0.2702746456927488,0.26971802415031915,0.26919119362001953,0.2686910182058363,0.2682159299597625,0.2677639689467897,0.267333567218911,0.26692315682811957,0.26653156181341026,0.26615721422677624,0.265799330094214,0.2654563414677169,0.2651278563602831,0.2648126988109074,0.26451008484558647],"floor":0.24968748836288585,"n90":10};
+
+const { chart, gridY, axisX, path, pct } = Charts
+chart({
+  title: 'Average variance of random equal-weight portfolios as a share of single-stock variance, for 1 to 50 stocks. The simulation matches the formula and levels off at the average covariance.',
+  legend: [
+    { label: 'Simulated (200 random portfolios per size)', kind: 'line', color: 'data' },
+    { label: 'Formula', kind: 'dots', color: 'ink' },
+    { label: 'Floor: average covariance (market risk)', kind: 'dash', color: 'model' },
+  ],
+  height: 330,
+  draw(c) {
+    const { g, T, iw, ih, make, text, linear, niceTicks } = c
+    const n = D.sim.length
+    const x = linear(1, n, 0, iw), y = linear(0, 1, ih, 0)
+    gridY(c, y, [0, 0.25, 0.5, 0.75, 1], pct(0), 'variance left vs. 1 stock')
+    make('line', { x1: 0, x2: iw, y1: y(D.floor), y2: y(D.floor), stroke: T.model, 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }, g)
+    make('path', { d: path(D.theory.map((v, i) => [x(i + 1), y(v)])), fill: 'none', stroke: T.ink, 'stroke-width': 2, 'stroke-dasharray': '1.5 4', 'stroke-linecap': 'round' }, g)
+    make('path', { d: path(D.sim.map((v, i) => [x(i + 1), y(v)])), fill: 'none', stroke: T.data, 'stroke-width': 2 }, g)
+    axisX(c, x, [1, 10, 20, 30, 40, 50], (v) => v, 'number of stocks in the portfolio')
+    // annotate the 90% point
+    const k = D.n90
+    make('circle', { cx: x(k), cy: y(D.sim[k - 1]), r: 5, fill: T.data, stroke: T.paper, 'stroke-width': 2 }, g)
+    make('line', { x1: x(k), x2: x(k) + 18, y1: y(D.sim[k - 1]) - 6, y2: y(D.sim[k - 1]) - 40, stroke: T.graphite }, g)
+    text(g, x(k) + 22, y(D.sim[k - 1]) - 56, `${k} stocks remove 90% of the risk`, { fill: T.ink, 'font-weight': 600 })
+    text(g, x(k) + 22, y(D.sim[k - 1]) - 42, 'that diversification can remove', { fill: T.graphite })
+    text(g, iw, y(D.floor) + 16, `floor: ${Math.round(D.floor * 100)}% never goes away`, { 'text-anchor': 'end', fill: T.graphite })
+    const cross = make('line', { y1: 0, y2: ih, stroke: T.graphite, 'stroke-width': 1, opacity: 0 }, g)
+    const hit = make('rect', { width: iw, height: ih, fill: 'transparent' }, g)
+    hit.addEventListener('mousemove', (e) => {
+      const i = Math.min(n, Math.max(1, Math.round(x.invert(e.offsetX - c.m.left))))
+      cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('opacity', 0.5)
+      c.showTip(`<b>${i} stock${i > 1 ? 's' : ''}</b><br>simulated ${pct(1)(D.sim[i - 1])} of 1-stock variance<br>formula ${pct(1)(D.theory[i - 1])}`, x(i), y(D.sim[i - 1]))
+    })
+    hit.addEventListener('mouseleave', () => { cross.setAttribute('opacity', 0); c.hideTip() })
+  },
+})
+
+</script></body></html>

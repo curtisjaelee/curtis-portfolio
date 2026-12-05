@@ -1,0 +1,56 @@
+# Design contract: curtisjlee.vercel.app
+
+Every page is built from this file. If a page needs something that isn't here, add it here first.
+
+## The idea
+
+A recruiter should understand how Curtis thinks after one scroll: **Listen. Reflect. React.**
+The home page tells that as one story on a night sky. A single constellation line draws itself as
+you scroll, splits at *React* into a data path and a solutions path, braids through every job
+(each role needed both), and joins again at "Hire the framework."
+
+## Color
+
+Dark sky, white stars, nothing else. No accent color and no colored backgrounds.
+
+| Token | Hex | Job |
+|---|---|---|
+| sky | `#07090f` | page background |
+| sky-2 | `#0e111a` | cards, code blocks |
+| star | `#f2f3f7` | text, stars, lit marks, primary button |
+| dim | `#9ca2b4` | secondary text (7.6:1) |
+| faint | `#5b6175` | unlit stars and tertiary marks only, never body text |
+| rule | `#1b1f2c` | hairlines and borders |
+| line | white at 55% | the constellation line |
+
+Data vs. solutions is shown with words ("Data", "Solutions") and position (up/down on the
+branch, above/below a role star), never with color.
+
+## Type
+
+Archivo (self-hosted, variable width) does everything:
+- Condensed (64–70% width, 800 weight) for the big words: headlines, Listen/Reflect/React, outcome numbers
+- Normal width for body text and labels
+- Sentence case everywhere. No all-caps labels, no decorative numbering.
+
+## Layout
+
+- Home: the sideways story (pinned, vertical scroll drives it), then a normal vertical "details"
+  section: all work, experience, toolkit, contact.
+- Phones, short screens and reduced motion get the same story stacked vertically with the line
+  running down the left. Each branch stays together.
+- Max width 1160px for the details. Rows are separated by hairlines. No shadows.
+
+## Signature details
+
+1. **The constellation line.** Stars stay dim until the line reaches them, then light up and keep
+   a slow pulse. Background stars are static, with a few twinkling.
+2. **The orbit.** Scroll progress is a satellite circling a planet in the bottom-right corner
+   (top of the page = 12 o'clock, one lap = the bottom). Inside the story it names the chapter.
+
+Nothing else moves. Every animation is off under `prefers-reduced-motion`.
+
+## Charts
+
+Embedded charts (data projects) draw for the dark page (`#theme=night`), use Archivo, keep text in
+the ink colors, and give every mark a hover tooltip. See the dataviz rules in the chart files.
