@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { Project } from '@/lib/content'
 import { CaseSummary } from '@/components/ProjectCard'
 import { BeforeAfter } from '@/components/Figures'
+import { Widgets } from '@/components/Widgets'
 
 const LINK_LABELS: Record<string, string> = {
   repo: 'Source code',
@@ -74,6 +75,7 @@ export function ProjectArticle({ project }: { project: Project }) {
           </figure>
         ))}
         <div className="prose" dangerouslySetInnerHTML={{ __html: project.html }} />
+        <Widgets />
       </div>
     </article>
   )

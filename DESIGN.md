@@ -54,3 +54,14 @@ Nothing else moves. Every animation is off under `prefers-reduced-motion`.
 
 Embedded charts (data projects) draw for the dark page (`#theme=night`), use Inter, keep text in
 the ink colors, and give every mark a hover tooltip. See the dataviz rules in the chart files.
+
+## Motion
+
+Motion only shows something that is true about the work. Everything holds still with reduced motion.
+
+- Sky: a sparse star canvas behind every page twinkles and drifts with the pointer (`Sky.tsx`).
+- Story: a light rides the front of each line as it draws. The split, each role and the meeting point flash once when the line reaches them. Nearer dust drifts with the pointer.
+- Numbers count up when they come into view. In "A → B" figures, A holds and B moves from A (`Motion.tsx`).
+- Before/after bars: the after bar starts at the before length and shrinks into place.
+- Clicking a project star zooms into it, then the case study fades in.
+- Widgets: markdown can mount an interactive piece with `<div data-widget="name"></div>` (registry in `Widgets.tsx`). Plak uses `plak-game`.

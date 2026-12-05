@@ -16,8 +16,8 @@ export function BeforeAfter({
   const fmt = (v: number) => `${prefix}${v < 1 ? v.toFixed(2) : v.toLocaleString('en-US')}`
   const change = before ? Math.round(((after - before) / before) * 100) : 0
   const rows = [
-    { label: beforeLabel, value: before, cls: 'ba-before' },
-    { label: afterLabel, value: after, cls: 'ba-after' },
+    { label: beforeLabel, value: before, cls: 'ba-before', from: before },
+    { label: afterLabel, value: after, cls: 'ba-after', from: before },
   ]
   return (
     <figure className="ba" aria-label={`${beforeLabel} ${fmt(before)}, ${afterLabel} ${fmt(after)}, a ${Math.abs(change)}% change`}>
@@ -25,8 +25,15 @@ export function BeforeAfter({
         <div key={r.label} className="ba-row">
           <span className="ba-label">{r.label}</span>
           <span className="ba-track">
-            <span className={`ba-bar ${r.cls}`} style={{ width: `max(4px, calc((100% - 64px) * ${r.value / max}))` }} />
-            <span className="ba-value">{fmt(r.value)}</span>
+            <span
+              className={`ba-bar ${r.cls}`}
+              style={{
+                width: `max(4px, calc((100% - 64px) * ${r.value / max}))`,
+                '--from': `max(4px, calc((100% - 64px) * ${before / max}))`,
+              } as React.CSSProperties}
+            />
+            {/* the after value counts from the before value (see Motion) */}
+            <span className="ba-value" data-from={r.from}>{fmt(r.value)}</span>
           </span>
         </div>
       ))}
