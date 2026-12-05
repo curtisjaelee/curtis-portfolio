@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market volatility by year</title></head>
+<body><div id="chart"></div>
+<script src="./charts.js"></script>
+<script>
+const D = {"years":[[2013,12.2],[2014,11.8],[2015,15.4],[2016,14.8],[2017,7.2],[2018,16.6]],"partial2018":"2018-02-07"};
+
+const { chart, gridY, axisX, bar } = Charts
+chart({
+  title: 'Annualized volatility of the equal-weight market, by year: about 12% in 2013 and 2014, 15% in 2015 and 2016, 7% in 2017, 17% in early 2018.',
+  height: 280,
+  margin: { left: 46 },
+  draw(c) {
+    const { g, T, iw, ih, make, text, linear, niceTicks } = c
+    const n = D.years.length, band = iw / n, ymax = Math.max(...D.years.map((d) => d[1])) * 1.2
+    const y = linear(0, ymax, ih, 0)
+    gridY(c, y, niceTicks(0, ymax, 4), (v) => v + '%', 'annualized volatility')
+    D.years.forEach(([yr, v], i) => {
+      const x0 = i * band + band * 0.22, x1 = (i + 1) * band - band * 0.22
+      const partial = i === n - 1
+      const el = bar(c, x0, x1, y(v), y(0), partial ? T.muted : T.data)
+      if (partial) {
+        // hatch the partial year so it is not read by color alone
+        const id = 'hatch' + Math.random().toString(36).slice(2, 7)
+        const defs = make('defs', {}, c.svg)
+        const pat = make('pattern', { id, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs)
+        make('rect', { width: 6, height: 6, fill: T.data }, pat)
+        make('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: T.paper, 'stroke-width': 2.5 }, pat)
+        el.setAttribute('fill', `url(#${id})`)
+      }
+      text(g, (x0 + x1) / 2, y(v) - 7, v.toFixed(1) + '%', { 'text-anchor': 'middle', fill: T.ink, 'font-weight': 600 })
+      text(g, (x0 + x1) / 2, ih + 17, yr + (partial ? '*' : ''), { 'text-anchor': 'middle', fill: T.graphite })
+      el.addEventListener('mouseenter', () => c.showTip(`<b>${yr}${partial ? ' (Jan–Feb 7 only)' : ''}</b><br>${v.toFixed(1)}% annualized`, (x0 + x1) / 2, y(v)))
+      el.addEventListener('mouseleave', () => c.hideTip())
+    })
+    make('line', { x1: 0, x2: iw, y1: ih, y2: ih, stroke: T.rule }, g)
+    text(g, iw, ih + 34, '* 2018 = first five weeks only', { 'text-anchor': 'end', fill: T.graphite })
+  },
+})
+
+</script></body></html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can past returns predict tomorrow's direction?</title></head>
+<body><div id="chart"></div>
+<script src="./charts.js"></script>
+<script>
+const D = {"bins":[[-15,-14,2,["DE","WYN"]],[-14,-13,1,["ADSK"]],[-13,-12,3,["CTSH","MCO","MPC"]],[-12,-11,0,[]],[-11,-10,1,["SPGI"]],[-10,-9,11,["CDNS","CTL","DVA","GGP","GOOGL","MAT"]],[-9,-8,7,["AGN","ALL","AON","FDX","GILD","TEL"]],[-8,-7,10,["CAT","CBG","DOV","GE","MGM","NFLX"]],[-7,-6,13,["AXP","BWA","COO","COP","DVN","JBHT"]],[-6,-5,24,["ACN","AFL","AMAT","AMD","AOS","BK"]],[-5,-4,37,["AAP","AIG","AMP","AMZN","ARE","BA"]],[-4,-3,30,["A","ALB","BBT","BBY","CMI","COST"]],[-3,-2,50,["ABT","ADM","AET","ANSS","APA","AWK"]],[-2,-1,65,["AAL","ABC","AIV","AMGN","AMT","APD"]],[-1,0,70,["AAPL","ADP","AES","AKAM","ALGN","AME"]],[0,1,50,["AJG","ALK","APH","AYI","BLL","CHK"]],[1,2,30,["ADS","AIZ","AMG","ANTM","BIIB","CA"]],[2,3,19,["APC","CAH","CXO","DLR","HCA","INCY"]],[3,4,7,["AEP","ALXN","ATVI","BAC","PRGO","SNI"]],[4,5,4,["CAG","DUK","FE","HSY"]],[5,6,1,["CL"]]],"ties":28,"tieNames":["ABBV","ADBE","ADI","AEE","AVB","C"],"mean":-1.950231,"nBeat":111,"nWorse":324,"n":463};
+
+const { chart, gridY, axisX, bar } = Charts
+chart({
+  title: 'For each of 463 stocks, logistic regression test accuracy minus the always-guess-up baseline, in percentage points. Most stocks fall below zero.',
+  legend: [
+    { label: 'Stocks (count per 1-point bin)', kind: 'bar', color: 'data' },
+    { label: 'Exactly tied (model only guessed "up")', kind: 'bar', color: 'muted' },
+    { label: 'Baseline: always guess "up"', kind: 'line', color: 'ink' },
+  ],
+  height: 320,
+  draw(c) {
+    const { g, T, iw, ih, make, text, linear, niceTicks } = c
+    const lo = D.bins[0][0], hi = D.bins[D.bins.length - 1][1]
+    const ymax = Math.max(D.ties, ...D.bins.map((b) => b[2])) * 1.2
+    const x = linear(lo, hi, 0, iw), y = linear(0, ymax, ih, 0)
+    gridY(c, y, niceTicks(0, ymax, 4), (v) => v, 'number of stocks')
+    D.bins.forEach((b) => {
+      if (!b[2]) return
+      const el = bar(c, x(b[0]) + 1, x(b[1]) - 1, y(b[2]), y(0), T.data)
+      el.addEventListener('mouseenter', () => {
+        el.setAttribute('fill-opacity', 0.7)
+        const f = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v)
+        c.showTip(`<b>${f(b[0])} to ${f(b[1])} points</b><br>${b[2]} stock${b[2] > 1 ? 's' : ''}<br><span style="opacity:.75">${b[3].join(', ')}${b[2] > 6 ? '…' : ''}</span>`, x((b[0] + b[1]) / 2), y(b[2]))
+      })
+      el.addEventListener('mouseleave', () => { el.removeAttribute('fill-opacity'); c.hideTip() })
+    })
+    // ties: a narrow hatched bar straddling zero
+    const tw = Math.max(6, (x(1) - x(0)) * 0.5)
+    const tie = bar(c, x(0) - tw / 2, x(0) + tw / 2, y(D.ties), y(0), T.muted)
+    tie.addEventListener('mouseenter', () => c.showTip(`<b>Exactly tied: ${D.ties} stocks</b><br>the model learned to always guess "up"<br><span style="opacity:.75">${D.tieNames.join(', ')}…</span>`, x(0), y(D.ties)))
+    tie.addEventListener('mouseleave', () => c.hideTip())
+    make('line', { x1: x(0), x2: x(0), y1: 0, y2: ih, stroke: T.ink, 'stroke-width': 2 }, g)
+    const share = (k) => Math.round((k / D.n) * 100) + '% of stocks'
+    text(g, x(0) + 8, 12, 'beats the baseline →', { fill: T.ink, 'font-weight': 600 })
+    text(g, x(0) + 8, 26, share(D.nBeat), { fill: T.graphite })
+    text(g, x(0) - 8, 12, '← worse than guessing "up"', { 'text-anchor': 'end', fill: T.ink, 'font-weight': 600 })
+    text(g, x(0) - 8, 26, share(D.nWorse), { 'text-anchor': 'end', fill: T.graphite })
+    axisX(c, x, niceTicks(lo, hi, c.narrow ? 4 : 8), (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), 'accuracy minus baseline (percentage points)')
+  },
+})
+
+</script></body></html>

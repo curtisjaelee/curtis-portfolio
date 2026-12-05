@@ -19,3 +19,4 @@ lerna-debug.log*
 .idea
 *.swp
 *.swo
+public/content/
