@@ -7,6 +7,7 @@ import { getPosts, getSite } from '@/lib/content'
 import { ThemeSync } from '@/components/ThemeSync'
 import { Orbit } from '@/components/Orbit'
 import { Sky } from '@/components/Sky'
+import { LogoMark } from '@/components/Logo'
 import { Motion } from '@/components/Motion'
 
 const SITE_URL = 'https://curtisjlee.vercel.app'
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="skip">Skip to content</a>
         <header className="topbar">
           <div className="wrap nav">
-            <Link href="/" className="nav-name">{site.name}</Link>
+            <Link href="/" className="nav-name"><LogoMark />{site.name}</Link>
             <nav aria-label="Main">
               <Link href="/#story">Story</Link>
               <Link href="/work">Work</Link>
