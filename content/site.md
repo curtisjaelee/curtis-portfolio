@@ -18,13 +18,13 @@ resumes:
 
 # ─── The story (scrolls sideways on desktop, stacks on phones) ─────────────
 intro:
-  kicker: UCLA Statistics & Data Science '27
-  headline: I explain technical solutions as stories.
-  sub: Data-based solutions engineer and analyst. Scroll to see how I work.
+  kicker: Data-based solutions engineer & analyst · UCLA '27
+  headline: Every problem has a story.
+  sub: I find it in the data, then build what solves it.
 
 steps:
   - word: Listen.
-    text: Every problem starts with a person.
+    text: It starts with a person.
     proof: "117+ support cases with UCLA students, faculty and staff"
   - word: Reflect.
     text: Find the root cause. Write it down.
