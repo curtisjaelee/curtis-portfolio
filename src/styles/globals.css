@@ -329,3 +329,10 @@ figure.chart figcaption { color: var(--dim); font-size: 0.92rem; margin-top: 10p
 
 /* titles use the display face */
 .nav-name, .hs-headline, .hs-word, .hs-lane-name, .hs-project-title, .hs-project-outcome, .hs-role-title, .hs-close-line, .section-title, .page-title, .work-outcome, .work-title, .role-dates, .contact-title, .case-title, .case-outcome, .prose h2, .prose h3, .prose .stat-row b, .post-title, .post h1, .ba-change, .par dt { font-family: var(--display); }
+
+/* Screenshot strip: phone screens scroll sideways, like the story */
+.prose .shots { width: min(calc(var(--max) - 64px), calc(100vw - 64px)); max-width: none; display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 14px; margin: 20px 0 8px; scrollbar-width: thin; scrollbar-color: var(--faint) transparent; }
+.prose .shots figure { flex: 0 0 clamp(180px, 42vw, 230px); margin: 0; scroll-snap-align: start; }
+.prose .shots img { display: block; width: 100%; aspect-ratio: 600 / 1220; object-fit: cover; object-position: top; border-radius: 18px; border: 1px solid var(--rule); }
+.prose .shots figcaption { margin-top: 10px; font-size: .86rem; line-height: 1.4; color: var(--dim); }
+@media (max-width: 820px) { .prose .shots { width: calc(100vw - 20px); } }
