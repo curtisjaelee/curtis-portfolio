@@ -28,10 +28,10 @@ branch, above/below a role star), never with color.
 
 ## Type
 
-Archivo (self-hosted, variable width) does everything:
-- Condensed (64–70% width, 800 weight) for the big words: headlines, Listen/Reflect/React, outcome numbers
-- Normal width for body text and labels
+- **Rubik** (self-hosted, variable) for titles: slightly rounded corners, a soft, cloud-like edge on otherwise crisp letters. Weights 600–700.
+- **Inter** (self-hosted, variable) for body text, labels and numbers. Chosen by Curtis.
 - Sentence case everywhere. No all-caps labels, no decorative numbering.
+- Keep copy to one line per story screen: a headline, one sentence, one proof number.
 
 ## Layout
 
@@ -52,5 +52,5 @@ Nothing else moves. Every animation is off under `prefers-reduced-motion`.
 
 ## Charts
 
-Embedded charts (data projects) draw for the dark page (`#theme=night`), use Archivo, keep text in
+Embedded charts (data projects) draw for the dark page (`#theme=night`), use Inter, keep text in
 the ink colors, and give every mark a hover tooltip. See the dataviz rules in the chart files.

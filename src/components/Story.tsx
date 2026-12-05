@@ -287,7 +287,7 @@ export function Story(props: Props) {
             ))}
 
           {/* where they meet */}
-          <div className="hs-block hs-meet hs-reveal" style={pos(L.meetHeadX, 0.14, 30)} data-bx={L.meetHeadX} data-chapter-x={L.meetHeadX - 4}>
+          <div className="hs-block hs-meet hs-reveal" style={pos(L.meetHeadX, 0.41, 30)} data-bx={L.meetHeadX} data-chapter-x={L.meetHeadX - 4}>
             <h2 className="hs-word hs-word-sm">{meet.title}</h2>
             <p className="hs-text">{meet.text}</p>
           </div>
