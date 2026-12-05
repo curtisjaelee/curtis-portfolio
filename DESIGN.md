@@ -30,6 +30,7 @@ branch, above/below a role star), never with color.
 
 - **Climate Crisis** (self-hosted) for the big one-word story screens only: Listen., Reflect., React., Where they meet., Hire the framework. Never for full sentences.
 - **Unbounded** (self-hosted, variable) for every other title: round, wide, heavy. Sizes run about 20% smaller than a normal sans because it is wide.
+- **Unbounded light (300)** for short lines: kickers, sublines, proof lines, summaries, captions. **Inter** only for long paragraphs and small UI text.
 - **Inter** (self-hosted, variable) for body text, labels and numbers. Chosen by Curtis.
 - Sentence case everywhere. No all-caps labels, no decorative numbering.
 - Keep copy to one line per story screen: a headline, one sentence, one proof number.
