@@ -24,7 +24,7 @@ content/
     └── ...
 ```
 
-## Add a project or blog post from the GitHub website (no code needed)
+## Add a project or blog post from the GitHub website
 
 1. On your computer, copy `content/projects/_template` (or `content/blog/_template`),
    rename the folder (lowercase, dashes: `churn-model`), and edit `index.md`.
@@ -65,13 +65,3 @@ embed:
 It loads only when scrolled to, and has an "Open full screen" link. You can also place one
 anywhere in the write-up with `<iframe src="./chart.html" height="400"></iframe>`.
 Keep a static `cover.png` of the chart too — it's what shows if someone skims.
-
-## Preview locally (optional)
-
-```
-npm install
-npm run dev     # http://localhost:3000
-```
-
-If a build fails on Vercel, it's almost always a typo in the `---` frontmatter block
-(e.g. a missing quote or a tab instead of spaces). Vercel's build log names the file.
