@@ -442,3 +442,32 @@ figure.chart figcaption { color: var(--dim); font-size: 0.92rem; margin-top: 10p
   font-family: var(--display); font-weight: 300; letter-spacing: -0.01em;
 }
 .case-lede { line-height: 1.5; font-size: 1.08rem; }
+
+/* case study: work-in-progress line */
+.prose .status {
+  display: inline-flex; align-items: center; gap: 10px; margin: 0 0 8px; padding: 6px 14px 6px 12px;
+  border: 1px solid var(--rule); border-radius: 999px; color: var(--dim); font-size: 0.85rem;
+  font-family: var(--display); font-weight: 300; letter-spacing: -0.01em;
+}
+.prose .status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--star); box-shadow: 0 0 8px var(--star); }
+@media (prefers-reduced-motion: no-preference) {
+  .prose .status::before { animation: statuspulse 2.4s ease-in-out infinite; }
+  @keyframes statuspulse { 50% { opacity: 0.35; box-shadow: 0 0 2px var(--star); } }
+}
+
+/* case study: a funnel of stages joined by one line, like the story */
+.prose ol.funnel { list-style: none; padding: 0; margin: 24px 0; display: grid; gap: 0; counter-reset: none; }
+.prose ol.funnel li {
+  position: relative; margin: 0; padding: 0 0 22px 34px;
+  display: grid; gap: 4px;
+}
+.prose ol.funnel li::before {
+  content: ''; position: absolute; left: 4px; top: 7px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--star); box-shadow: 0 0 0 5px var(--sky), 0 0 0 6px var(--rule);
+}
+.prose ol.funnel li::after { content: ''; position: absolute; left: 8px; top: 18px; bottom: 0; width: 1px; background: var(--line); }
+.prose ol.funnel li:last-child { padding-bottom: 0; }
+.prose ol.funnel li:last-child::after { display: none; }
+.prose ol.funnel b { font-family: var(--display); font-weight: 600; letter-spacing: -0.02em; font-size: 1.02rem; }
+.prose ol.funnel span { color: var(--dim); }
+.prose ol.funnel li:nth-child(5)::before { width: 13px; height: 13px; left: 2px; top: 5px; box-shadow: 0 0 0 5px var(--sky), 0 0 12px 2px rgba(242,243,247,.5); }
